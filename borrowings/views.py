@@ -8,8 +8,13 @@ from borrowings.serializers import BorrowingSerializer, BorrowingListSerializer
 class BorrowingViewSet(viewsets.ModelViewSet):
     queryset = Borrowing.objects.all()
 
+    def get_queryset(self):
+        if self.request.user.is_staff:
+            return self.queryset
+        return self.queryset.filter(user=self.request.user)
+
     def get_serializer_class(self):
         if self.action in ("list", "retrieve"):
             return BorrowingListSerializer
-        return BorrowingListSerializer
+        return BorrowingSerializer
 
