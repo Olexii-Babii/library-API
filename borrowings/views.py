@@ -18,3 +18,5 @@ class BorrowingViewSet(viewsets.ModelViewSet):
             return BorrowingListSerializer
         return BorrowingSerializer
 
+    def perform_create(self, serializer):
+        return serializer.save(user=self.request.user)

@@ -10,7 +10,6 @@ class BorrowingSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "book",
-            "user",
             "borrow_date",
             "expected_return_date",
             "actual_return_date"
