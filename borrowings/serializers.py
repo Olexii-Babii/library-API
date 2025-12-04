@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -24,7 +25,13 @@ class BorrowingSerializer(serializers.ModelSerializer):
 
         return data
 
-
+    def create(self, validated_data):
+        with transaction.atomic():
+            book = Book.objects.get(pk=validated_data["book"].id)
+            book.inventory -= 1
+            book.save()
+            borrowing = Borrowing.objects.create(**validated_data)
+            return borrowing
 
 
 class BorrowingListSerializer(serializers.ModelSerializer):
