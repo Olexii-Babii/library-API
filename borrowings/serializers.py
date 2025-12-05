@@ -1,3 +1,5 @@
+import datetime
+
 from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
@@ -23,6 +25,12 @@ class BorrowingSerializer(serializers.ModelSerializer):
         if book.inventory <= 0:
             raise ValidationError("Borrowing is not available. No books available")
 
+        if data.get("actual_return_date", None):
+            if data["actual_return_date"] < datetime.date.today():
+                raise ValidationError("Actual return date must be greater or equal borrow date")
+
+        if data["expected_return_date"] < datetime.date.today():
+            raise ValidationError("Expected return date must be greater or equal borrow date")
         return data
 
     def create(self, validated_data):
@@ -59,3 +67,30 @@ class BorrowingListAdminSerializer(serializers.ModelSerializer):
             "expected_return_date",
             "actual_return_date"
         )
+
+
+class BorrowingReturnSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Borrowing
+        fields = (
+            "id", "actual_return_date",
+        )
+
+    def validate(self, attrs):
+        data = super(BorrowingReturnSerializer, self).validate(attrs)
+
+        if self.instance.actual_return_date is not None:
+            raise ValidationError("Returning is not available. Book has already been returned")
+
+        if data["actual_return_date"] < self.instance.borrow_date:
+            raise ValidationError("Actual return date must be greater or equal borrow date")
+        return data
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            instance.actual_return_date = validated_data["actual_return_date"]
+            book = Book.objects.get(pk=instance.book.id)
+            book.inventory += 1
+            book.save()
+            instance.save()
+            return instance
