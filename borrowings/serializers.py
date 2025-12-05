@@ -7,6 +7,7 @@ from rest_framework.exceptions import ValidationError
 from books.models import Book
 from books.serializers import BookSerializer
 from borrowings.models import Borrowing
+from telegram_bot.create_notification import create_notification
 
 
 class BorrowingSerializer(serializers.ModelSerializer):
@@ -39,6 +40,11 @@ class BorrowingSerializer(serializers.ModelSerializer):
             book.inventory -= 1
             book.save()
             borrowing = Borrowing.objects.create(**validated_data)
+            create_notification(
+                book=borrowing.book.title,
+                user=borrowing.user.first_name,
+                expected_date=borrowing.expected_return_date,
+            )
             return borrowing
 
 
