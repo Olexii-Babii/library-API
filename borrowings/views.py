@@ -1,11 +1,15 @@
-from django.shortcuts import render
-from rest_framework import viewsets
+from rest_framework import viewsets, mixins
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.viewsets import GenericViewSet
 
 from borrowings.models import Borrowing
 from borrowings.serializers import BorrowingSerializer, BorrowingListSerializer, BorrowingListAdminSerializer
 
 
-class BorrowingViewSet(viewsets.ModelViewSet):
+class BorrowingViewSet(GenericViewSet,
+                       mixins.CreateModelMixin,
+                       mixins.ListModelMixin,):
+    permission_classes = (IsAuthenticated,)
     queryset = Borrowing.objects.all()
 
     def get_queryset(self):
