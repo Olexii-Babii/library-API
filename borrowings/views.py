@@ -1,4 +1,5 @@
 from rest_framework import viewsets, mixins
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import GenericViewSet
 
@@ -16,9 +17,14 @@ class BorrowingViewSet(GenericViewSet,
         queryset = self.queryset
 
         is_active = self.request.query_params.get("is_active", None)
+        user_id = self.request.query_params.get("user_id", None)
 
         if is_active in ("True", "true"):
             queryset = queryset.filter(actual_return_date__isnull=True)
+
+        if user_id and self.request.user.is_staff:
+            user_id = [int(num) for num in user_id.split(",")]
+            queryset = queryset.filter(user_id__in=user_id)
 
         if self.request.user.is_staff:
             return queryset
