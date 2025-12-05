@@ -13,9 +13,19 @@ class BorrowingViewSet(GenericViewSet,
     queryset = Borrowing.objects.all()
 
     def get_queryset(self):
+        queryset = self.queryset
+
+        is_active = self.request.query_params.get("is_active", None)
+
+        if is_active in ("True", "true"):
+            queryset = queryset.filter(actual_return_date__isnull=True)
+
         if self.request.user.is_staff:
-            return self.queryset
-        return self.queryset.filter(user=self.request.user)
+            return queryset
+
+        return queryset.filter(user=self.request.user)
+
+
 
     def get_serializer_class(self):
         if self.action in ("list", "retrieve") and self.request.user.is_staff:
