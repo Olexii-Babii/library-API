@@ -14,7 +14,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-
+from debug_toolbar.toolbar import debug_toolbar_urls
 from django.contrib import admin
 from django.urls import path, include
 
@@ -23,4 +23,4 @@ urlpatterns = [
     path("api/library/", include("books.urls", namespace="books")),
     path("api/library/", include("users.urls", namespace="users")),
     path("api/library/", include("borrowings.urls", namespace="borrowings")),
-]
+] + debug_toolbar_urls()

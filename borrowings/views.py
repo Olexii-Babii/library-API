@@ -15,7 +15,7 @@ class BorrowingViewSet(GenericViewSet,
                        mixins.ListModelMixin,
                        mixins.RetrieveModelMixin,):
     permission_classes = (IsAuthenticated,)
-    queryset = Borrowing.objects.all()
+    queryset = Borrowing.objects.select_related("book")
 
     def get_queryset(self):
         queryset = self.queryset
