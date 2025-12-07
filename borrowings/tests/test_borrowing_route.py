@@ -81,6 +81,10 @@ class AuthenticatedUserBorrowingTestCase(TestCase):
         sample_borrowing(user=sample_user(email="user3@gmail.com"))
         sample_borrowing(user=sample_user(email="user4@gmail.com"))
         sample_borrowing(user=sample_user(email="user5@gmail.com"))
+        sample_borrowing(user=self.user,
+                         actual_return_date=(datetime.date.today() + datetime.timedelta(days=2)))
+        sample_borrowing(user=self.user,
+                         actual_return_date=(datetime.date.today() + datetime.timedelta(days=3)))
 
     def test_authenticated_user_borrowings_own_list(self):
         response = self.client.get(BORROWINGS_URL)
@@ -110,6 +114,12 @@ class AuthenticatedUserBorrowingTestCase(TestCase):
         response = self.client.put(reverse("borrowings:borrowing-detail", kwargs={"pk": 1}) + "return-book/", data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_authenticated_user_borrowings_by_is_active_parameter(self):
+        response = self.client.get(BORROWINGS_URL + "?is_active=True")
+        borrowings = Borrowing.objects.filter(actual_return_date=None, user=self.user)
+        serializer = BorrowingListSerializer(borrowings, many=True)
+        self.assertEqual(response.data, serializer.data)
+
 
 class AdminUserBorrowingTestCase(TestCase):
     def setUp(self):
@@ -120,11 +130,16 @@ class AdminUserBorrowingTestCase(TestCase):
             password="1234test"
         )
         self.client.force_authenticate(self.user)
+        self.test_user = sample_user(email="user3@gmail.com")
         self.borrowing = sample_borrowing(user=self.user)
         sample_borrowing(user=self.user)
-        sample_borrowing(user=sample_user(email="user3@gmail.com"))
-        sample_borrowing(user=sample_user(email="user4@gmail.com"))
+        sample_borrowing(user=self.test_user)
+        sample_borrowing(user=self.test_user)
         sample_borrowing(user=sample_user(email="user5@gmail.com"))
+        sample_borrowing(user=self.user,
+                         actual_return_date=(datetime.date.today() + datetime.timedelta(days=2)))
+        sample_borrowing(user=self.user,
+                         actual_return_date=(datetime.date.today() + datetime.timedelta(days=3)))
 
     def test_admin_user_borrowings_list_all_users(self):
         response = self.client.get(BORROWINGS_URL)
@@ -154,6 +169,11 @@ class AdminUserBorrowingTestCase(TestCase):
         response = self.client.put(reverse("borrowings:borrowing-detail", kwargs={"pk": 1}) + "return-book/", data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_admin_user_borrowings_list_with_parameters(self):
+        response = self.client.get(BORROWINGS_URL + "?is_active=True&user_id=2")
+        borrowings = Borrowing.objects.filter(actual_return_date=None, user=self.test_user)
+        serializer = BorrowingListAdminSerializer(borrowings, many=True)
+        self.assertEqual(response.data, serializer.data)
 
 class BookModelMethodsTestCase(TestCase):
     def setUp(self):
