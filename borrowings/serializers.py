@@ -17,7 +17,6 @@ class BorrowingSerializer(serializers.ModelSerializer):
             "id",
             "book",
             "expected_return_date",
-            "actual_return_date"
         )
 
     def validate(self, attrs):
