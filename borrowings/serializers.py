@@ -25,9 +25,9 @@ class BorrowingSerializer(serializers.ModelSerializer):
         if book.inventory <= 0:
             raise ValidationError("Borrowing is not available. No books available")
 
-        if data.get("actual_return_date", None):
-            if data["actual_return_date"] < datetime.date.today():
-                raise ValidationError("Actual return date must be greater or equal borrow date")
+        # if data.get("actual_return_date", None):
+        #     if data["actual_return_date"] < datetime.date.today():
+        #         raise ValidationError("Actual return date must be greater or equal borrow date")
 
         if data["expected_return_date"] < datetime.date.today():
             raise ValidationError("Expected return date must be greater or equal borrow date")
