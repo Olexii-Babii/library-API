@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -57,3 +58,22 @@ class BorrowingViewSet(GenericViewSet,
 
     def perform_create(self, serializer):
         return serializer.save(user=self.request.user)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="is_active",
+                description="Filter by is active or not",
+                required=False,
+                type=bool),
+            OpenApiParameter(
+                name="user_id",
+                description="Filter by user_id(only for admin)",
+                required=False,
+                type=int)
+        ]
+    )
+    def list(self, request):
+        """Authenticated users can filter result by using is_active parameter.
+        Admins also can filter result by using user_id and is_active parameters."""
+        return super().list(request)
