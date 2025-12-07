@@ -11,7 +11,8 @@ class UserSerializer(serializers.ModelSerializer):
             "password": {
                 "write_only": True,
                 "min_length": 8,
-                "style": {"input_type": "password"}}
+                "style": {"input_type": "password"},
+            }
         }
 
     def create(self, validated_data):

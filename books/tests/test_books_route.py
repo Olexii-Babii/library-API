@@ -8,16 +8,18 @@ from books.serializers import BookSerializer
 
 BOOKS_URL = reverse("books:book-list")
 
+
 def sample_book(**params):
     defaults = {
         "title": "Sample Book",
         "author": "Test Author",
         "cover": "Hard",
         "inventory": 10,
-        "daily_fee": 0.5
+        "daily_fee": 0.5,
     }
     defaults.update(params)
     return Book.objects.create(**defaults)
+
 
 class UnauthenticatedUserBookTestCase(TestCase):
     def setUp(self):
@@ -38,7 +40,7 @@ class UnauthenticatedUserBookTestCase(TestCase):
             "author": "Test Author 2",
             "cover": "Hard",
             "inventory": 10,
-            "daily_fee": 0.5
+            "daily_fee": 0.5,
         }
         response = self.client.post(BOOKS_URL, data)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
@@ -48,8 +50,7 @@ class AuthenticatedUserBookTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = get_user_model().objects.create_user(
-            email="testuser@gmail.com",
-            password="test1234"
+            email="testuser@gmail.com", password="test1234"
         )
         self.client.force_authenticate(self.user)
         sample_book()
@@ -68,17 +69,17 @@ class AuthenticatedUserBookTestCase(TestCase):
             "author": "Test Author 2",
             "cover": "Hard",
             "inventory": 10,
-            "daily_fee": 0.5
+            "daily_fee": 0.5,
         }
         response = self.client.post(BOOKS_URL, data)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
 
 class AdminUserBookTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = get_user_model().objects.create_superuser(
-            email="testuser@gmail.com",
-            password="test1234"
+            email="testuser@gmail.com", password="test1234"
         )
         self.client.force_authenticate(self.user)
         sample_book()
@@ -97,10 +98,11 @@ class AdminUserBookTestCase(TestCase):
             "author": "Test Author 2",
             "cover": "Hard",
             "inventory": 10,
-            "daily_fee": 0.5
+            "daily_fee": 0.5,
         }
         response = self.client.post(BOOKS_URL, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
 
 class BookModelMethodsTestCase(TestCase):
     def setUp(self):
@@ -117,12 +119,12 @@ class BookSerializerTestCase(TestCase):
             "author": "Test Author 2",
             "cover": "Hard",
             "inventory": 10,
-            "daily_fee": 0.5
+            "daily_fee": 0.5,
         }
         self.invalid_data = {
             "title": "Sample Book 3",
             "cover": "Hard",
-            "daily_fee": 0.6
+            "daily_fee": 0.6,
         }
 
     def test_serializer_with_valid_data(self):
@@ -148,7 +150,7 @@ class BookSerializerTestCase(TestCase):
             "author": "Test Author",
             "cover": "Hard",
             "inventory": 10,
-            "daily_fee": "0.50"
+            "daily_fee": "0.50",
         }
 
         self.assertEqual(serializer.data, expected_data)

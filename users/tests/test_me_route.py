@@ -9,8 +9,7 @@ class UnauthenticatedUserMeTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = get_user_model().objects.create_user(
-            email="testuser@gmail.com",
-            password="test1234"
+            email="testuser@gmail.com", password="test1234"
         )
 
     def test_unauthenticated_get_me(self):
@@ -18,10 +17,7 @@ class UnauthenticatedUserMeTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_unauthenticated_put_me(self):
-        data = {
-            "email": "newemail@gmail.com",
-            "password": "newpassword1234"
-        }
+        data = {"email": "newemail@gmail.com", "password": "newpassword1234"}
         response = self.client.put(reverse("users:manage"), data)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
@@ -30,8 +26,7 @@ class AuthenticatedUserMeTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = get_user_model().objects.create_user(
-            email="testuser@gmail.com",
-            password="test1234"
+            email="testuser@gmail.com", password="test1234"
         )
         self.client.force_authenticate(self.user)
 
@@ -40,9 +35,6 @@ class AuthenticatedUserMeTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_authenticated_put_me(self):
-        data = {
-            "email": "newemail@gmail.com",
-            "password": "newpassword1234"
-        }
+        data = {"email": "newemail@gmail.com", "password": "newpassword1234"}
         response = self.client.put(reverse("users:manage"), data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)

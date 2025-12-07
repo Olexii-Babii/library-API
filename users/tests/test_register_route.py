@@ -9,17 +9,11 @@ class UnauthenticatedUserRegisterTestCase(TestCase):
         self.client = APIClient()
 
     def test_unauthenticated_can_register(self):
-        data = {
-            "email": "testuser@gmail.com",
-            "password": "test1234"
-        }
+        data = {"email": "testuser@gmail.com", "password": "test1234"}
         response = self.client.post(reverse("users:register"), data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_use_email_instead_username(self):
-        data = {
-            "username": "testuser",
-            "password": "test1234"
-        }
+        data = {"username": "testuser", "password": "test1234"}
         response = self.client.post(reverse("users:register"), data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

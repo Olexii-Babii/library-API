@@ -6,14 +6,20 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from borrowings.models import Borrowing
-from borrowings.serializers import BorrowingSerializer, BorrowingListSerializer, BorrowingListAdminSerializer, \
-    BorrowingReturnSerializer
+from borrowings.serializers import (
+    BorrowingSerializer,
+    BorrowingListSerializer,
+    BorrowingListAdminSerializer,
+    BorrowingReturnSerializer,
+)
 
 
-class BorrowingViewSet(GenericViewSet,
-                       mixins.CreateModelMixin,
-                       mixins.ListModelMixin,
-                       mixins.RetrieveModelMixin,):
+class BorrowingViewSet(
+    GenericViewSet,
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+):
     permission_classes = (IsAuthenticated,)
     queryset = Borrowing.objects.select_related("book")
 
@@ -35,10 +41,7 @@ class BorrowingViewSet(GenericViewSet,
 
         return queryset.filter(user=self.request.user)
 
-    @action(detail=True,
-            methods=["put"],
-            url_path="return-book")
-
+    @action(detail=True, methods=["put"], url_path="return-book")
     def return_book(self, request, pk=None):
         book = self.get_object()
         serializer = self.get_serializer(book, data=request.data)
@@ -65,12 +68,14 @@ class BorrowingViewSet(GenericViewSet,
                 name="is_active",
                 description="Filter by is active or not",
                 required=False,
-                type=bool),
+                type=bool,
+            ),
             OpenApiParameter(
                 name="user_id",
                 description="Filter by user_id(only for admin)",
                 required=False,
-                type=int)
+                type=int,
+            ),
         ]
     )
     def list(self, request):

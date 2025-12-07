@@ -30,7 +30,9 @@ class BorrowingSerializer(serializers.ModelSerializer):
         #         raise ValidationError("Actual return date must be greater or equal borrow date")
 
         if data["expected_return_date"] < datetime.date.today():
-            raise ValidationError("Expected return date must be greater or equal borrow date")
+            raise ValidationError(
+                "Expected return date must be greater or equal borrow date"
+            )
         return data
 
     def create(self, validated_data):
@@ -49,6 +51,7 @@ class BorrowingSerializer(serializers.ModelSerializer):
 
 class BorrowingListSerializer(serializers.ModelSerializer):
     book = BookSerializer(read_only=True)
+
     class Meta:
         model = Borrowing
         fields = (
@@ -56,12 +59,13 @@ class BorrowingListSerializer(serializers.ModelSerializer):
             "book",
             "borrow_date",
             "expected_return_date",
-            "actual_return_date"
+            "actual_return_date",
         )
 
 
 class BorrowingListAdminSerializer(serializers.ModelSerializer):
     book = BookSerializer(read_only=True)
+
     class Meta:
         model = Borrowing
         fields = (
@@ -70,7 +74,7 @@ class BorrowingListAdminSerializer(serializers.ModelSerializer):
             "user",
             "borrow_date",
             "expected_return_date",
-            "actual_return_date"
+            "actual_return_date",
         )
 
 
@@ -78,17 +82,22 @@ class BorrowingReturnSerializer(serializers.ModelSerializer):
     class Meta:
         model = Borrowing
         fields = (
-            "id", "actual_return_date",
+            "id",
+            "actual_return_date",
         )
 
     def validate(self, attrs):
         data = super(BorrowingReturnSerializer, self).validate(attrs)
 
         if self.instance.actual_return_date is not None:
-            raise ValidationError("Returning is not available. Book has already been returned")
+            raise ValidationError(
+                "Returning is not available. Book has already been returned"
+            )
 
         if data["actual_return_date"] < self.instance.borrow_date:
-            raise ValidationError("Actual return date must be greater or equal borrow date")
+            raise ValidationError(
+                "Actual return date must be greater or equal borrow date"
+            )
         return data
 
     def update(self, instance, validated_data):
