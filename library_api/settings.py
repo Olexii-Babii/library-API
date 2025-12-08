@@ -14,6 +14,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -174,7 +175,11 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 CELERY_BEAT_SCHEDULE = {
     "daily-overdue-check": {
         "task": "borrowings.tasks.daily_returning_info",
-        "schedule": timedelta(minutes=1),
+        "schedule": crontab(hour=10, minute=0),
         "args": (),
     }
 }
+
+CELERY_IMPORTS = (
+    "borrowings.tasks",
+)
