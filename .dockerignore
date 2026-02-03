@@ -1,0 +1,10 @@
+db.sqlite3
+README.md
+users/tests
+books/tests
+borrowings/tests
+.venv
+.idea
+**__pycache__/
+Dockerfile
+docker-compose.yaml
